@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组织管理 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 组织树样式 */
+        .org-tree {
+            padding: 20px;
+        }
+        
+        .org-node {
+            margin-left: 20px;
+            position: relative;
+        }
+        
+        .org-node-content {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .org-node-content:hover {
+            background: #e6f7ff;
+        }
+        
+        .org-node-content.active {
+            background: #e6f7ff;
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .org-node-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .org-node-info {
+            flex: 1;
+        }
+        
+        .org-node-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .org-node-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .org-node-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .org-node-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+            border: none;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .org-node-actions button:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .org-toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .org-children {
+            display: none;
+        }
+        
+        .org-children.expanded {
+            display: block;
+        }
+        
+        /* 统计卡片 */
+        .org-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .org-stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .org-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+        
+        .org-stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="nav-item" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item">待办事件</a>
+                <a href="drafts.html" class="submenu-item">草稿箱</a>
+                <a href="all-events.html" class="submenu-item">所有事件</a>
+                <a href="my-reports.html" class="submenu-item">我的上报</a>
+            </div>
+
+            <div class="nav-item" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item active" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" style="max-height: 300px;" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item active">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>系统管理 / 组织管理</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">组织管理</h1>
+                <p class="page-desc">管理拱墅区组织架构及部门信息</p>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="org-stats">
+                <div class="org-stat-card">
+                    <div class="org-stat-value">1</div>
+                    <div class="org-stat-label">区级单位</div>
+                </div>
+                <div class="org-stat-card">
+                    <div class="org-stat-value">18</div>
+                    <div class="org-stat-label">街道组织</div>
+                </div>
+                <div class="org-stat-card">
+                    <div class="org-stat-value">156</div>
+                    <div class="org-stat-label">社区组织</div>
+                </div>
+                <div class="org-stat-card">
+                    <div class="org-stat-value">8</div>
+                    <div class="org-stat-label">派出所</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-sitemap" style="color: var(--primary-color);"></i>
+                        拱墅区组织架构
+                    </h3>
+                    <button class="btn-primary" onclick="addOrgNode()">
+                        <i class="fas fa-plus"></i>
+                        新增组织
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- 组织树 -->
+                    <div class="org-tree" id="orgTree">
+                        <!-- 区级 -->
+                        <div class="org-node">
+                            <div class="org-node-content active" onclick="toggleOrgNode(this)">
+                                <div class="org-toggle">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="org-node-icon" style="background: #faad14;">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="org-node-info">
+                                    <div class="org-node-name">拱墅区人民政府</div>
+                                    <div class="org-node-desc">区级行政单位 | 编码：GS001</div>
+                                </div>
+                                <div class="org-node-actions">
+                                    <button onclick="editOrg('GS001')"><i class="fas fa-edit"></i></button>
+                                    <button onclick="deleteOrg('GS001')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            
+                            <!-- 街道级 -->
+                            <div class="org-children expanded">
+                                <div class="org-node">
+                                    <div class="org-node-content" onclick="toggleOrgNode(this)">
+                                        <div class="org-toggle">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </div>
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">朝晖街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001001</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001001')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001001')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="org-children">
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">黎园社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001001001</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001001001')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001001001')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">市东社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001001002</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001001002')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001001002')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">大家苑社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001001003</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001001003')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001001003')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content" onclick="toggleOrgNode(this)">
+                                        <div class="org-toggle">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </div>
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">湖墅街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001002</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001002')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001002')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="org-children">
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">卖鱼桥社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001002001</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001002001')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001002001')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">霞湾巷社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001002002</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001002002')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001002002')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content" onclick="toggleOrgNode(this)">
+                                        <div class="org-toggle">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </div>
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">米市巷街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001003</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001003')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001003')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="org-children">
+                                        <div class="org-node">
+                                            <div class="org-node-content">
+                                                <div class="org-node-icon" style="background: #52c41a;">
+                                                    <i class="fas fa-home"></i>
+                                                </div>
+                                                <div class="org-node-info">
+                                                    <div class="org-node-name">米市社区</div>
+                                                    <div class="org-node-desc">社区居委会 | 编码：GS001003001</div>
+                                                </div>
+                                                <div class="org-node-actions">
+                                                    <button onclick="editOrg('GS001003001')"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="deleteOrg('GS001003001')"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">祥符街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001004</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001004')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001004')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">小河街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001005</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001005')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001005')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">大关街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001006</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001006')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001006')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">上塘街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001007</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001007')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001007')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">康桥街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001008</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001008')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001008')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">半山街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001009</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001009')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001009')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="org-node">
+                                    <div class="org-node-content">
+                                        <div class="org-node-icon" style="background: #1890ff;">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="org-node-info">
+                                            <div class="org-node-name">天水街道</div>
+                                            <div class="org-node-desc">街道办事处 | 编码：GS001010</div>
+                                        </div>
+                                        <div class="org-node-actions">
+                                            <button onclick="editOrg('GS001010')"><i class="fas fa-edit"></i></button>
+                                            <button onclick="deleteOrg('GS001010')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 组织编辑抽屉 -->
+    <div id="orgEditModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('orgEditModal')"></div>
+        <div class="drawer-content" style="width: 600px;">
+            <div class="drawer-header">
+                <h3 class="drawer-title">
+                    <i class="fas fa-edit" style="color: var(--primary-color);"></i>
+                    编辑组织信息
+                </h3>
+                <button class="drawer-close" onclick="hideModal('orgEditModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="drawer-body">
+                <div class="form-group">
+                    <label class="form-label">组织名称</label>
+                    <input type="text" class="form-control" id="orgName" placeholder="请输入组织名称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">组织编码</label>
+                    <input type="text" class="form-control" id="orgCode" placeholder="请输入组织编码">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">组织类型</label>
+                    <select class="form-control" id="orgType">
+                        <option value="district">区级单位</option>
+                        <option value="street">街道办事处</option>
+                        <option value="community">社区居委会</option>
+                        <option value="police">派出所</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">上级组织</label>
+                    <select class="form-control" id="parentOrg">
+                        <option value="">无（顶级组织）</option>
+                        <option value="GS001">拱墅区人民政府</option>
+                        <option value="GS001001">朝晖街道</option>
+                        <option value="GS001002">湖墅街道</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">负责人</label>
+                    <input type="text" class="form-control" id="orgLeader" placeholder="请输入负责人姓名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话</label>
+                    <input type="text" class="form-control" id="orgPhone" placeholder="请输入联系电话">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">组织描述</label>
+                    <textarea class="form-control" id="orgDesc" rows="4" placeholder="请输入组织描述"></textarea>
+                </div>
+            </div>
+            
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="hideModal('orgEditModal')">取消</button>
+                <button class="btn-primary" onclick="saveOrg()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 点击平安风险事件
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    eventSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击警网协同
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    policeSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击系统管理
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    systemSubmenu.style.maxHeight = '300px';
+                });
+            }
+        });
+        
+        // 切换组织节点展开/收起
+        function toggleOrgNode(element) {
+            const node = element.closest('.org-node');
+            const children = node.querySelector('.org-children');
+            const toggle = element.querySelector('.org-toggle i');
+            
+            if (children) {
+                children.classList.toggle('expanded');
+                if (children.classList.contains('expanded')) {
+                    toggle.className = 'fas fa-chevron-down';
+                } else {
+                    toggle.className = 'fas fa-chevron-right';
+                }
+            }
+            
+            // 设置当前节点为激活状态
+            document.querySelectorAll('.org-node-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+        
+        // 编辑组织
+        function editOrg(orgId) {
+            console.log(`编辑组织：${orgId}`);
+            
+            // 填充表单数据
+            document.getElementById('orgName').value = '示例组织';
+            document.getElementById('orgCode').value = orgId;
+            document.getElementById('orgLeader').value = '张建国';
+            document.getElementById('orgPhone').value = '0571-88888888';
+            
+            showModal('orgEditModal');
+        }
+        
+        // 新增组织
+        function addOrgNode() {
+            console.log('新增组织');
+            
+            // 清空表单
+            document.getElementById('orgName').value = '';
+            document.getElementById('orgCode').value = '';
+            document.getElementById('orgLeader').value = '';
+            document.getElementById('orgPhone').value = '';
+            document.getElementById('orgDesc').value = '';
+            
+            showModal('orgEditModal');
+        }
+        
+        // 删除组织
+        function deleteOrg(orgId) {
+            if (confirm(`确认删除组织 ${orgId}？\n\n删除后该组织下的所有子组织也将被删除。`)) {
+                alert('组织删除成功！');
+                console.log(`删除组织：${orgId}`);
+            }
+        }
+        
+        // 保存组织
+        function saveOrg() {
+            const name = document.getElementById('orgName').value;
+            
+            if (!name) {
+                alert('请输入组织名称！');
+                return;
+            }
+            
+            if (confirm('确认保存组织信息？')) {
+                alert('组织信息保存成功！');
+                hideModal('orgEditModal');
+            }
+        }
+    </script>
+</body>
+</html>

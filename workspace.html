@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作台 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 工作台专属样式 */
+        .workspace-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .workspace-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .workspace-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .workspace-time {
+            font-size: 13px;
+            margin-top: 16px;
+            opacity: 0.8;
+        }
+        
+        /* 统计卡片网格 */
+        .workspace-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .workspace-stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .workspace-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        
+        .workspace-stat-card.blue::before {
+            background: #1890ff;
+        }
+        
+        .workspace-stat-card.green::before {
+            background: #52c41a;
+        }
+        
+        .workspace-stat-card.orange::before {
+            background: #faad14;
+        }
+        
+        .workspace-stat-card.red::before {
+            background: #f5222d;
+        }
+        
+        .workspace-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .workspace-stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .workspace-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .workspace-stat-icon.blue {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .workspace-stat-icon.green {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .workspace-stat-icon.orange {
+            background: #fff7e6;
+            color: #faad14;
+        }
+        
+        .workspace-stat-icon.red {
+            background: #fff1f0;
+            color: #f5222d;
+        }
+        
+        .workspace-stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .workspace-stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        
+        .workspace-stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+        
+        .workspace-stat-trend.up {
+            color: #52c41a;
+        }
+        
+        .workspace-stat-trend.down {
+            color: #f5222d;
+        }
+        
+        /* 模块卡片 */
+        .module-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .module-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .module-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .module-title i {
+            color: var(--primary-color);
+        }
+        
+        .module-body {
+            padding: 24px;
+        }
+        
+        /* 快捷操作 */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .quick-action-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        
+        .quick-action-btn:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .quick-action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #e6f7ff;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 12px;
+        }
+        
+        .quick-action-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* 待办列表 */
+        .todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s ease;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .todo-priority {
+            width: 4px;
+            height: 40px;
+            border-radius: 2px;
+            margin-right: 16px;
+        }
+        
+        .todo-priority.urgent {
+            background: #f5222d;
+        }
+        
+        .todo-priority.normal {
+            background: #1890ff;
+        }
+        
+        .todo-priority.low {
+            background: #52c41a;
+        }
+        
+        .todo-content {
+            flex: 1;
+        }
+        
+        .todo-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .todo-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .todo-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .todo-status.pending {
+            background: #fff7e6;
+            color: #faad14;
+        }
+        
+        .todo-status.processing {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 20px 0;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, #1890ff, #69c0ff);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+        
+        .chart-bar-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        
+        .chart-bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item active" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+
+            <div class="nav-item" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item">待办事件</a>
+                <a href="drafts.html" class="submenu-item">草稿箱</a>
+                <a href="all-events.html" class="submenu-item">所有事件</a>
+                <a href="my-reports.html" class="submenu-item">我的上报</a>
+            </div>
+
+            <div class="nav-item" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 工作台头部 -->
+            <div class="workspace-header">
+                <div class="workspace-title">欢迎使用拱墅区基层智治平台</div>
+                <div class="workspace-subtitle">高效协同，智慧治理，共建平安拱墅</div>
+                <div class="workspace-time" id="currentTime">
+                    <i class="fas fa-clock"></i>
+                    2026年4月15日 星期三 14:30:00
+                </div>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div class="quick-actions">
+                <a href="todo-events.html" class="quick-action-btn">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="quick-action-label">待办事件</div>
+                </a>
+                <a href="drafts.html" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background: #fff7e6; color: #faad14;">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="quick-action-label">草稿箱</div>
+                </a>
+                <a href="police-network.html" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background: #f6ffed; color: #52c41a;">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="quick-action-label">警网协同</div>
+                </a>
+                <a href="my-reports.html" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background: #fff1f0; color: #f5222d;">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="quick-action-label">我的上报</div>
+                </a>
+            </div>
+
+            <!-- 平安风险事件统计 -->
+            <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--text-primary);">
+                <i class="fas fa-exclamation-triangle" style="color: var(--primary-color); margin-right: 8px;"></i>
+                平安风险事件概览
+            </h2>
+            
+            <div class="workspace-stats">
+                <div class="workspace-stat-card blue">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">156</div>
+                            <div class="workspace-stat-label">本月事件总数</div>
+                        </div>
+                        <div class="workspace-stat-icon blue">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +12%
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card orange">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">23</div>
+                            <div class="workspace-stat-label">待办事件</div>
+                        </div>
+                        <div class="workspace-stat-icon orange">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较昨日 -5
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card green">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">98.5%</div>
+                            <div class="workspace-stat-label">处置率</div>
+                        </div>
+                        <div class="workspace-stat-icon green">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +0.5%
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card red">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">8</div>
+                            <div class="workspace-stat-label">紧急事件</div>
+                        </div>
+                        <div class="workspace-stat-icon red">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较昨日 -2
+                    </div>
+                </div>
+            </div>
+
+            <!-- 警网协同统计 -->
+            <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--text-primary);">
+                <i class="fas fa-phone-alt" style="color: var(--primary-color); margin-right: 8px;"></i>
+                警网协同概览
+            </h2>
+            
+            <div class="workspace-stats">
+                <div class="workspace-stat-card blue">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">2,456</div>
+                            <div class="workspace-stat-label">本月警网事件</div>
+                        </div>
+                        <div class="workspace-stat-icon blue">
+                            <i class="fas fa-phone-volume"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较上月 -3%
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card green">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">98.5%</div>
+                            <div class="workspace-stat-label">处置率</div>
+                        </div>
+                        <div class="workspace-stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +0.5%
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card orange">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">45</div>
+                            <div class="workspace-stat-label">待转跟踪</div>
+                        </div>
+                        <div class="workspace-stat-icon orange">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较昨日 -2
+                    </div>
+                </div>
+
+                <div class="workspace-stat-card red">
+                    <div class="workspace-stat-header">
+                        <div>
+                            <div class="workspace-stat-value">156</div>
+                            <div class="workspace-stat-label">跟踪总数</div>
+                        </div>
+                        <div class="workspace-stat-icon red">
+                            <i class="fas fa-route"></i>
+                        </div>
+                    </div>
+                    <div class="workspace-stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +8
+                    </div>
+                </div>
+            </div>
+
+            <!-- 详细模块 -->
+            <div class="module-section">
+                <!-- 待办事件 -->
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">
+                            <i class="fas fa-clock"></i>
+                            待办事件
+                        </div>
+                        <a href="todo-events.html" style="color: var(--primary-color); text-decoration: none; font-size: 13px;">查看全部 →</a>
+                    </div>
+                    <div class="module-body">
+                        <ul class="todo-list">
+                            <li class="todo-item">
+                                <div class="todo-priority urgent"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">小区消防通道堵塞问题</div>
+                                    <div class="todo-meta">朝晖街道 | 2026-04-15 14:30</div>
+                                </div>
+                                <span class="todo-status pending">待受理</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">邻里纠纷噪音扰民</div>
+                                    <div class="todo-meta">湖墅街道 | 2026-04-15 10:20</div>
+                                </div>
+                                <span class="todo-status pending">待受理</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">公共设施损坏报修</div>
+                                    <div class="todo-meta">米市巷街道 | 2026-04-14 16:45</div>
+                                </div>
+                                <span class="todo-status processing">处理中</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority low"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">垃圾分类点设置建议</div>
+                                    <div class="todo-meta">祥符街道 | 2026-04-14 09:30</div>
+                                </div>
+                                <span class="todo-status processing">处理中</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">停车难问题反馈</div>
+                                    <div class="todo-meta">小河街道 | 2026-04-13 15:20</div>
+                                </div>
+                                <span class="todo-status pending">待受理</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 警网事件 -->
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">
+                            <i class="fas fa-phone-alt"></i>
+                            警网协同事件
+                        </div>
+                        <a href="police-network.html" style="color: var(--primary-color); text-decoration: none; font-size: 13px;">查看全部 →</a>
+                    </div>
+                    <div class="module-body">
+                        <ul class="todo-list">
+                            <li class="todo-item">
+                                <div class="todo-priority urgent"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">纠纷-邻里矛盾</div>
+                                    <div class="todo-meta">朝晖派出所 | 2026-04-15 14:25</div>
+                                </div>
+                                <span class="todo-status processing">处置中</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">求助-紧急救援</div>
+                                    <div class="todo-meta">湖墅派出所 | 2026-04-15 11:30</div>
+                                </div>
+                                <span class="todo-status processing">处置中</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">举报-噪音扰民</div>
+                                    <div class="todo-meta">米市巷派出所 | 2026-04-14 18:20</div>
+                                </div>
+                                <span class="todo-status pending">待处置</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority low"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">求助-人员走失</div>
+                                    <div class="todo-meta">祥符派出所 | 2026-04-14 10:15</div>
+                                </div>
+                                <span class="todo-status processing">处置中</span>
+                            </li>
+                            <li class="todo-item">
+                                <div class="todo-priority normal"></div>
+                                <div class="todo-content">
+                                    <div class="todo-title">投诉-环境污染</div>
+                                    <div class="todo-meta">小河派出所 | 2026-04-13 16:40</div>
+                                </div>
+                                <span class="todo-status pending">待处置</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计图表 -->
+            <div class="module-section">
+                <!-- 事件趋势 -->
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">
+                            <i class="fas fa-chart-bar"></i>
+                            平安事件趋势（近7天）
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div class="chart-container">
+                            <div class="chart-bar" style="height: 60%;">
+                                <div class="chart-bar-value">18</div>
+                                <div class="chart-bar-label">4/9</div>
+                            </div>
+                            <div class="chart-bar" style="height: 75%;">
+                                <div class="chart-bar-value">22</div>
+                                <div class="chart-bar-label">4/10</div>
+                            </div>
+                            <div class="chart-bar" style="height: 50%;">
+                                <div class="chart-bar-value">15</div>
+                                <div class="chart-bar-label">4/11</div>
+                            </div>
+                            <div class="chart-bar" style="height: 85%;">
+                                <div class="chart-bar-value">25</div>
+                                <div class="chart-bar-label">4/12</div>
+                            </div>
+                            <div class="chart-bar" style="height: 65%;">
+                                <div class="chart-bar-value">19</div>
+                                <div class="chart-bar-label">4/13</div>
+                            </div>
+                            <div class="chart-bar" style="height: 70%;">
+                                <div class="chart-bar-value">21</div>
+                                <div class="chart-bar-label">4/14</div>
+                            </div>
+                            <div class="chart-bar" style="height: 90%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">27</div>
+                                <div class="chart-bar-label">4/15</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 警网趋势 -->
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">
+                            <i class="fas fa-chart-line"></i>
+                            警网事件趋势（近7天）
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div class="chart-container">
+                            <div class="chart-bar" style="height: 70%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">85</div>
+                                <div class="chart-bar-label">4/9</div>
+                            </div>
+                            <div class="chart-bar" style="height: 65%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">78</div>
+                                <div class="chart-bar-label">4/10</div>
+                            </div>
+                            <div class="chart-bar" style="height: 80%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">96</div>
+                                <div class="chart-bar-label">4/11</div>
+                            </div>
+                            <div class="chart-bar" style="height: 75%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">90</div>
+                                <div class="chart-bar-label">4/12</div>
+                            </div>
+                            <div class="chart-bar" style="height: 85%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">102</div>
+                                <div class="chart-bar-label">4/13</div>
+                            </div>
+                            <div class="chart-bar" style="height: 90%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">108</div>
+                                <div class="chart-bar-label">4/14</div>
+                            </div>
+                            <div class="chart-bar" style="height: 95%; background: linear-gradient(to top, #52c41a, #95de64);">
+                                <div class="chart-bar-value">115</div>
+                                <div class="chart-bar-label">4/15</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                });
+            }
+            
+            // 点击平安风险事件
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    eventSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击警网协同
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    policeSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击系统管理
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    systemSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 更新当前时间
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+        
+        // 更新当前时间
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                weekday: 'long',
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            };
+            const timeStr = now.toLocaleDateString('zh-CN', options);
+            document.getElementById('currentTime').innerHTML = `<i class="fas fa-clock"></i> ${timeStr}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色管理 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .role-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .role-card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .role-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .role-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        
+        .role-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+        
+        .role-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .role-stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .role-stat-icon.blue {
+            background: #e6f7ff;
+            color: var(--primary-color);
+        }
+        
+        .role-stat-icon.green {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .role-stat-icon.orange {
+            background: #fff7e6;
+            color: #faad14;
+        }
+        
+        .role-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .role-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .permission-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .permission-item {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .permission-item i {
+            color: #52c41a;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="nav-item" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item">待办事件</a>
+                <a href="drafts.html" class="submenu-item">草稿箱</a>
+                <a href="all-events.html" class="submenu-item">所有事件</a>
+                <a href="my-reports.html" class="submenu-item">我的上报</a>
+            </div>
+
+            <div class="nav-item" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item active" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" style="max-height: 300px;" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item active">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>系统管理 / 角色管理</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">角色管理</h1>
+                <p class="page-desc">管理系统角色及权限配置</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-shield" style="color: var(--primary-color);"></i>
+                        角色列表
+                    </h3>
+                    <button class="btn-primary" onclick="addRole()">
+                        <i class="fas fa-plus"></i>
+                        新增角色
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- 角色卡片 -->
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div>
+                                <div class="role-name">
+                                    <i class="fas fa-crown" style="color: #faad14; margin-right: 8px;"></i>
+                                    系统管理员
+                                </div>
+                            </div>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="viewRoleDetail('system_admin')">查看详情</button>
+                                <button class="action-btn" onclick="editRole('system_admin')">编辑</button>
+                                <button class="action-btn" style="color: #f5222d;">删除</button>
+                            </div>
+                        </div>
+                        <div class="role-desc">拥有系统所有权限，可管理所有模块和用户</div>
+                        <div class="role-stats">
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">8</div>
+                                    <div class="role-stat-label">用户数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon green">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">156</div>
+                                    <div class="role-stat-label">权限数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">2026-01-10</div>
+                                    <div class="role-stat-label">创建时间</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">主要权限：</div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>用户管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>角色管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>组织管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>警网协同</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>系统配置</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div>
+                                <div class="role-name">
+                                    <i class="fas fa-user-tie" style="color: var(--primary-color); margin-right: 8px;"></i>
+                                    街道管理员
+                                </div>
+                            </div>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="viewRoleDetail('street_admin')">查看详情</button>
+                                <button class="action-btn" onclick="editRole('street_admin')">编辑</button>
+                                <button class="action-btn" style="color: #f5222d;">删除</button>
+                            </div>
+                        </div>
+                        <div class="role-desc">管理所属街道的事件处理和人员分配</div>
+                        <div class="role-stats">
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">45</div>
+                                    <div class="role-stat-label">用户数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon green">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">68</div>
+                                    <div class="role-stat-label">权限数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">2026-01-15</div>
+                                    <div class="role-stat-label">创建时间</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">主要权限：</div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件受理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件分派</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>催办管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>提级至区</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>数据统计</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>人员管理</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div>
+                                <div class="role-name">
+                                    <i class="fas fa-user" style="color: #52c41a; margin-right: 8px;"></i>
+                                    普通用户
+                                </div>
+                            </div>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="viewRoleDetail('normal_user')">查看详情</button>
+                                <button class="action-btn" onclick="editRole('normal_user')">编辑</button>
+                                <button class="action-btn" style="color: #f5222d;">删除</button>
+                            </div>
+                        </div>
+                        <div class="role-desc">可上报事件、查看个人上报记录和处理待办事件</div>
+                        <div class="role-stats">
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">203</div>
+                                    <div class="role-stat-label">用户数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon green">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">28</div>
+                                    <div class="role-stat-label">权限数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">2026-01-10</div>
+                                    <div class="role-stat-label">创建时间</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">主要权限：</div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件上报</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>草稿管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>我的上报</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件追踪</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>事件评价</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>催办申请</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div>
+                                <div class="role-name">
+                                    <i class="fas fa-user-secret" style="color: #722ed1; margin-right: 8px;"></i>
+                                    区级管理员
+                                </div>
+                            </div>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="viewRoleDetail('district_admin')">查看详情</button>
+                                <button class="action-btn" onclick="editRole('district_admin')">编辑</button>
+                                <button class="action-btn" style="color: #f5222d;">删除</button>
+                            </div>
+                        </div>
+                        <div class="role-desc">管理全区事件，可提级至市级和督办处理</div>
+                        <div class="role-stats">
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">12</div>
+                                    <div class="role-stat-label">用户数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon green">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">98</div>
+                                    <div class="role-stat-label">权限数</div>
+                                </div>
+                            </div>
+                            <div class="role-stat-item">
+                                <div class="role-stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="role-stat-value">2026-01-12</div>
+                                    <div class="role-stat-label">创建时间</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">主要权限：</div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>全区事件管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>提级至市</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>督办管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>强制结案</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>数据统计</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>报表导出</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 角色详情抽屉 -->
+    <div id="roleDetailModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('roleDetailModal')"></div>
+        <div class="drawer-content" style="width: 700px;">
+            <div class="drawer-header">
+                <h3 class="drawer-title">
+                    <i class="fas fa-user-shield" style="color: var(--primary-color);"></i>
+                    角色详情
+                </h3>
+                <button class="drawer-close" onclick="hideModal('roleDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="drawer-body">
+                <!-- 角色基本信息 -->
+                <div class="info-card" style="background: linear-gradient(to bottom, #e6f7ff, #ffffff); border-left: 4px solid var(--primary-color); margin-bottom: 20px;">
+                    <h4 class="info-card-title" style="color: var(--primary-color);">基本信息</h4>
+                    <div class="tracking-detail-grid">
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">角色名称</span>
+                            <span class="tracking-detail-value" id="detail_roleName">街道管理员</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">角色编码</span>
+                            <span class="tracking-detail-value" id="detail_roleCode">street_admin</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">用户数量</span>
+                            <span class="tracking-detail-value" id="detail_userCount">45</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">创建时间</span>
+                            <span class="tracking-detail-value">2026-01-15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 角色描述 -->
+                <div class="info-card" style="margin-bottom: 20px;">
+                    <h4 class="info-card-title">角色描述</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin: 16px 0 0 0;">
+                        管理所属街道的事件处理和人员分配，可受理事件、分派任务、催办管理和提级至区级。
+                    </p>
+                </div>
+
+                <!-- 权限配置 -->
+                <div class="info-card">
+                    <h4 class="info-card-title">权限配置</h4>
+                    <div style="margin-top: 16px;">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+                                <i class="fas fa-exclamation-triangle" style="color: var(--primary-color); margin-right: 8px;"></i>
+                                平安风险事件
+                            </div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>查看事件</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>受理事件</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>分派事件</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>催办管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>提级至区</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>数据统计</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+                                <i class="fas fa-phone-alt" style="color: var(--primary-color); margin-right: 8px;"></i>
+                                警网协同
+                            </div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>查看警网信息</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>转跟踪</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>跟踪管理</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>查看跟踪列表</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+                                <i class="fas fa-cog" style="color: var(--primary-color); margin-right: 8px;"></i>
+                                系统管理
+                            </div>
+                            <div class="permission-list">
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>查看组织</div>
+                                <div class="permission-item"><i class="fas fa-check-circle"></i>管理用户</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="hideModal('roleDetailModal')">关闭</button>
+                <button class="btn-primary" onclick="editRoleFromDetail()">编辑角色</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 点击平安风险事件
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    eventSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击警网协同
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    policeSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击系统管理
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    systemSubmenu.style.maxHeight = '300px';
+                });
+            }
+        });
+        
+        // 查看角色详情
+        function viewRoleDetail(roleId) {
+            console.log(`查看角色详情：${roleId}`);
+            
+            // 填充详情数据
+            document.getElementById('detail_roleCode').textContent = roleId;
+            
+            showModal('roleDetailModal');
+        }
+        
+        // 新增角色
+        function addRole() {
+            alert('打开新增角色表单');
+        }
+        
+        // 编辑角色
+        function editRole(roleId) {
+            console.log(`编辑角色：${roleId}`);
+            alert('打开编辑角色表单');
+        }
+        
+        // 从详情页编辑角色
+        function editRoleFromDetail() {
+            hideModal('roleDetailModal');
+            alert('打开编辑角色表单');
+        }
+    </script>
+</body>
+</html>

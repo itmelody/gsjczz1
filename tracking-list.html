@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跟踪列表 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 跟踪列表专属样式 */
+        .tracking-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tracking-status.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .tracking-status.completed {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .tracking-status.expiring {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+        
+        /* 进度条样式 */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1890ff, #52c41a);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        /* 详情抽屉样式 */
+        .tracking-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .tracking-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .tracking-detail-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .tracking-detail-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .tracking-plan-card {
+            background: #f8f9fa;
+            border-left: 3px solid var(--primary-color);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-record-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .progress-record-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .progress-record-content {
+            flex: 1;
+        }
+        
+        .progress-record-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-record-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .progress-record-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .progress-record-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="nav-item" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item">待办事件</a>
+                <a href="drafts.html" class="submenu-item">草稿箱</a>
+                <a href="all-events.html" class="submenu-item">所有事件</a>
+                <a href="my-reports.html" class="submenu-item">我的上报</a>
+            </div>
+
+            <div class="nav-item active" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" style="max-height: 300px;" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item active">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>警网协同 / 跟踪列表</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">跟踪列表</h1>
+                <p class="page-desc">查看和管理所有转跟踪事件的进度</p>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">156</div>
+                            <div class="stat-label">跟踪总数</div>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +8
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">89</div>
+                            <div class="stat-label">进行中</div>
+                        </div>
+                        <div class="stat-icon green">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较上月 -3
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">62</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +12
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">即将到期</div>
+                        </div>
+                        <div class="stat-icon red">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较昨日 +2
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <!-- 搜索筛选 -->
+                    <div class="filter-section">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="搜索跟踪编号、处置单号、跟踪原因...">
+                        </div>
+                        <select class="form-control" style="width: 150px;">
+                            <option>跟踪状态</option>
+                            <option>进行中</option>
+                            <option>已完成</option>
+                            <option>即将到期</option>
+                        </select>
+                        <select class="form-control" style="width: 150px;">
+                            <option>跟踪周期</option>
+                            <option>7天（短期）</option>
+                            <option>15天（中期）</option>
+                            <option>30天（长期）</option>
+                            <option>60天（超长期）</option>
+                        </select>
+                        <select class="form-control" style="width: 150px;">
+                            <option>跟踪人员</option>
+                            <option>张警官</option>
+                            <option>李警官</option>
+                            <option>王警官</option>
+                        </select>
+                        <button class="filter-btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            查询
+                        </button>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>跟踪编号</th>
+                                    <th>原处置单号</th>
+                                    <th>跟踪原因</th>
+                                    <th>跟踪周期</th>
+                                    <th>开始时间</th>
+                                    <th>预计结束</th>
+                                    <th>跟踪进度</th>
+                                    <th>跟踪状态</th>
+                                    <th>跟踪人员</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ZJ20260415001</td>
+                                    <td>110202604150001</td>
+                                    <td>需要持续观察</td>
+                                    <td>30天（长期）</td>
+                                    <td>2026-04-15</td>
+                                    <td>2026-05-15</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">60%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 60%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status active">进行中</span></td>
+                                    <td>张警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260415001')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260414003</td>
+                                    <td>110202604140003</td>
+                                    <td>需定期回访</td>
+                                    <td>15天（中期）</td>
+                                    <td>2026-04-14</td>
+                                    <td>2026-04-29</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">85%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 85%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status expiring">即将到期</span></td>
+                                    <td>李警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260414003')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260413005</td>
+                                    <td>110202604130005</td>
+                                    <td>矛盾可能复发</td>
+                                    <td>7天（短期）</td>
+                                    <td>2026-04-13</td>
+                                    <td>2026-04-20</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">100%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status completed">已完成</span></td>
+                                    <td>王警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260413005')">查看详情</button>
+                                            <button class="action-btn">查看评价</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260412006</td>
+                                    <td>110202604120006</td>
+                                    <td>需要持续观察</td>
+                                    <td>30天（长期）</td>
+                                    <td>2026-04-12</td>
+                                    <td>2026-05-12</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">45%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 45%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status active">进行中</span></td>
+                                    <td>张警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260412006')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260411007</td>
+                                    <td>110202604110007</td>
+                                    <td>纠纷可能升级</td>
+                                    <td>15天（中期）</td>
+                                    <td>2026-04-11</td>
+                                    <td>2026-04-26</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">100%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status completed">已完成</span></td>
+                                    <td>李警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260411007')">查看详情</button>
+                                            <button class="action-btn">查看评价</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260410008</td>
+                                    <td>110202604100008</td>
+                                    <td>人员仍需关注</td>
+                                    <td>60天（超长期）</td>
+                                    <td>2026-04-10</td>
+                                    <td>2026-06-09</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">25%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 25%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status active">进行中</span></td>
+                                    <td>王警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260410008')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260409009</td>
+                                    <td>110202604090009</td>
+                                    <td>需定期回访</td>
+                                    <td>30天（长期）</td>
+                                    <td>2026-04-09</td>
+                                    <td>2026-05-09</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">72%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 72%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status active">进行中</span></td>
+                                    <td>张警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260409009')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ZJ20260408010</td>
+                                    <td>110202604080010</td>
+                                    <td>需要持续观察</td>
+                                    <td>15天（中期）</td>
+                                    <td>2026-04-08</td>
+                                    <td>2026-04-23</td>
+                                    <td>
+                                        <div>
+                                            <span style="font-size: 12px;">90%</span>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 90%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tracking-status expiring">即将到期</span></td>
+                                    <td>李警官</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="viewTrackingDetail('ZJ20260408010')">查看详情</button>
+                                            <button class="action-btn">更新进度</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            共 156 条记录，第 1/20 页
+                        </div>
+                        <div class="pagination-btns">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <button class="page-btn">...</button>
+                            <button class="page-btn">20</button>
+                            <button class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 跟踪详情抽屉 -->
+    <div id="trackingDetailModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('trackingDetailModal')"></div>
+        <div class="drawer-content" style="width: 700px;">
+            <div class="drawer-header">
+                <h3 class="drawer-title">
+                    <i class="fas fa-tasks" style="color: var(--primary-color);"></i>
+                    跟踪详情
+                </h3>
+                <button class="drawer-close" onclick="hideModal('trackingDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="drawer-body">
+                <!-- 跟踪基本信息 -->
+                <div class="info-card" style="background: linear-gradient(to bottom, #e6f7ff, #ffffff); border-left: 4px solid var(--primary-color);">
+                    <h4 class="info-card-title" style="color: var(--primary-color);">跟踪基本信息</h4>
+                    <div class="tracking-detail-grid">
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪编号</span>
+                            <span class="tracking-detail-value" id="detail_trackingId">ZJ20260415001</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">原处置单号</span>
+                            <span class="tracking-detail-value" id="detail_dispatchId">110202604150001</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪原因</span>
+                            <span class="tracking-detail-value" id="detail_reason">需要持续观察</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪周期</span>
+                            <span class="tracking-detail-value" id="detail_period">30天（长期）</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">开始时间</span>
+                            <span class="tracking-detail-value" id="detail_startDate">2026-04-15</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">预计结束</span>
+                            <span class="tracking-detail-value" id="detail_endDate">2026-05-15</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪状态</span>
+                            <span class="tracking-detail-value"><span class="tracking-status active" id="detail_status">进行中</span></span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪人员</span>
+                            <span class="tracking-detail-value" id="detail_tracker">张警官 - 朝晖派出所</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 跟踪计划 -->
+                <div class="tracking-plan-card">
+                    <h4 class="info-card-title">跟踪计划说明</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin: 0;">
+                        定期回访当事人，了解矛盾化解情况，确保问题不复发。每周进行一次电话回访，每两周进行一次实地走访，记录回访情况并及时反馈。
+                    </p>
+                </div>
+
+                <!-- 进度记录 -->
+                <div class="info-card">
+                    <h4 class="info-card-title">进度记录</h4>
+                    <div style="margin-top: 16px;">
+                        <div class="progress-record-item">
+                            <div class="progress-record-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="progress-record-content">
+                                <div class="progress-record-header">
+                                    <span class="progress-record-title">电话回访（第3次）</span>
+                                    <span class="progress-record-time">2026-04-29 14:30</span>
+                                </div>
+                                <div class="progress-record-desc">
+                                    当事人表示矛盾已化解，双方关系缓和，无新的纠纷发生。将继续关注。
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-record-item">
+                            <div class="progress-record-icon">
+                                <i class="fas fa-walking"></i>
+                            </div>
+                            <div class="progress-record-content">
+                                <div class="progress-record-header">
+                                    <span class="progress-record-title">实地走访（第2次）</span>
+                                    <span class="progress-record-time">2026-04-22 10:15</span>
+                                </div>
+                                <div class="progress-record-desc">
+                                    走访社区了解情况，邻里关系正常，未发现异常情况。建议继续保持关注。
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-record-item">
+                            <div class="progress-record-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="progress-record-content">
+                                <div class="progress-record-header">
+                                    <span class="progress-record-title">电话回访（第1次）</span>
+                                    <span class="progress-record-time">2026-04-15 16:00</span>
+                                </div>
+                                <div class="progress-record-desc">
+                                    首次电话回访，当事人情绪稳定，表示会配合后续跟踪工作。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 评价反馈 -->
+                <div class="info-card">
+                    <h4 class="info-card-title">评价反馈</h4>
+                    <div style="margin-top: 16px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="color: var(--text-secondary); font-size: 13px;">当事人满意度</span>
+                            <div style="color: #faad14;">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 13px; margin: 0; line-height: 1.6;">
+                            "跟踪工作非常到位，定期回访让我们感到安心，问题得到了有效解决。"
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 抽屉底部操作栏 -->
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="hideModal('trackingDetailModal')">关闭</button>
+                <button class="btn-primary" onclick="updateTrackingProgress()">更新进度</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更新进度抽屉 -->
+    <div id="updateProgressModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('updateProgressModal')"></div>
+        <div class="drawer-content" style="width: 600px;">
+            <div class="drawer-header">
+                <h3 class="drawer-title">
+                    <i class="fas fa-edit" style="color: var(--primary-color);"></i>
+                    更新跟踪进度
+                </h3>
+                <button class="drawer-close" onclick="hideModal('updateProgressModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="drawer-body">
+                <!-- 跟踪基本信息（只读） -->
+                <div class="info-card" style="background: #f8f9fa; margin-bottom: 20px;">
+                    <h4 class="info-card-title">跟踪信息</h4>
+                    <div class="tracking-detail-grid">
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">跟踪编号</span>
+                            <span class="tracking-detail-value" id="update_trackingId">ZJ20260415001</span>
+                        </div>
+                        <div class="tracking-detail-item">
+                            <span class="tracking-detail-label">当前进度</span>
+                            <span class="tracking-detail-value" id="update_currentProgress">60%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 回访方式选择 -->
+                <div class="form-group">
+                    <label class="form-label required">回访方式</label>
+                    <select class="form-control" id="update_visitMethod">
+                        <option value="">请选择回访方式</option>
+                        <option value="phone">电话回访</option>
+                        <option value="visit">实地走访</option>
+                        <option value="video">视频回访</option>
+                        <option value="message">短信/微信回访</option>
+                        <option value="other">其他方式</option>
+                    </select>
+                </div>
+
+                <!-- 回访内容填写 -->
+                <div class="form-group">
+                    <label class="form-label required">回访内容</label>
+                    <textarea class="form-control" id="update_visitContent" placeholder="请详细记录回访情况、当事人反馈、问题处理进展等..." rows="6"></textarea>
+                </div>
+
+                <!-- 进度百分比 -->
+                <div class="form-group">
+                    <label class="form-label required">更新进度百分比</label>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <input type="range" class="form-control" id="update_progressPercent" min="0" max="100" step="5" value="60" 
+                               oninput="document.getElementById('progressValue').textContent = this.value + '%'">
+                        <span id="progressValue" style="font-size: 18px; font-weight: 600; color: var(--primary-color); min-width: 50px;">60%</span>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                        <i class="fas fa-info-circle"></i> 
+                        拖动滑块调整进度，或直接在下方输入具体数值
+                    </div>
+                    <input type="number" class="form-control" id="update_progressInput" min="0" max="100" value="60" 
+                           style="margin-top: 8px;" placeholder="输入进度百分比（0-100）"
+                           oninput="document.getElementById('update_progressPercent').value = this.value; document.getElementById('progressValue').textContent = this.value + '%'">
+                </div>
+
+                <!-- 下一步计划 -->
+                <div class="form-group">
+                    <label class="form-label">下一步计划（选填）</label>
+                    <textarea class="form-control" id="update_nextPlan" placeholder="请填写下次回访计划、重点关注事项等..." rows="3"></textarea>
+                </div>
+
+                <!-- 附件上传（选填） -->
+                <div class="form-group">
+                    <label class="form-label">上传附件（选填）</label>
+                    <div style="border: 2px dashed #d9d9d9; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s;"
+                         onmouseover="this.style.borderColor='#1890ff'; this.style.background='#f0f9ff'"
+                         onmouseout="this.style.borderColor='#d9d9d9'; this.style.background='white'">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 32px; color: var(--primary-color); margin-bottom: 8px;"></i>
+                        <p style="margin: 0; color: var(--text-secondary); font-size: 13px;">点击或拖拽文件到此处上传</p>
+                        <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 12px;">支持图片、文档等格式，单个文件不超过10MB</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 抽屉底部操作栏 -->
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="hideModal('updateProgressModal')">取消</button>
+                <button class="filter-btn btn-primary" onclick="confirmUpdateProgress()">
+                    <i class="fas fa-check"></i>
+                    确认更新
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 点击平安风险事件
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    eventSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击警网协同
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    policeSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击系统管理
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    systemSubmenu.style.maxHeight = '300px';
+                });
+            }
+        });
+        
+        // 查看跟踪详情
+        function viewTrackingDetail(trackingId) {
+            console.log(`查看跟踪详情：${trackingId}`);
+            
+            // 填充详情数据
+            document.getElementById('detail_trackingId').textContent = trackingId;
+            
+            // 保存当前跟踪ID，用于更新进度
+            window.currentTrackingId = trackingId;
+            
+            // 打开抽屉
+            showModal('trackingDetailModal');
+        }
+        
+        // 打开更新进度抽屉
+        function openUpdateProgress(trackingId, currentProgress) {
+            console.log('========== openUpdateProgress 函数被调用 ==========');
+            console.log('跟踪编号:', trackingId);
+            console.log('当前进度:', currentProgress);
+            
+            // 保存当前跟踪ID
+            window.currentTrackingId = trackingId;
+            
+            // 填充表单数据
+            document.getElementById('update_trackingId').textContent = trackingId;
+            document.getElementById('update_currentProgress').textContent = currentProgress + '%';
+            document.getElementById('update_progressPercent').value = currentProgress;
+            document.getElementById('update_progressInput').value = currentProgress;
+            document.getElementById('progressValue').textContent = currentProgress + '%';
+            
+            // 重置其他表单字段
+            document.getElementById('update_visitMethod').value = '';
+            document.getElementById('update_visitContent').value = '';
+            document.getElementById('update_nextPlan').value = '';
+            
+            console.log('✓ 表单数据已填充');
+            
+            // 打开更新进度抽屉
+            showModal('updateProgressModal');
+            console.log('✓ 更新进度抽屉已打开');
+        }
+        
+        // 确认更新进度
+        function confirmUpdateProgress() {
+            console.log('========== confirmUpdateProgress 函数被调用 ==========');
+            
+            const visitMethod = document.getElementById('update_visitMethod');
+            const visitContent = document.getElementById('update_visitContent');
+            const progressPercent = document.getElementById('update_progressPercent');
+            const nextPlan = document.getElementById('update_nextPlan');
+            
+            if (!visitMethod || !visitContent || !progressPercent) {
+                console.error('表单元素未找到！');
+                alert('系统错误：表单元素未找到，请刷新页面重试');
+                return;
+            }
+            
+            const visitMethodValue = visitMethod.value;
+            const visitContentValue = visitContent.value.trim();
+            const progressValue = parseInt(progressPercent.value);
+            const nextPlanValue = nextPlan.value.trim();
+            
+            console.log('表单值:', {
+                visitMethod: visitMethodValue,
+                visitContent: visitContentValue,
+                progress: progressValue,
+                nextPlan: nextPlanValue
+            });
+            
+            // 验证必填项
+            if (!visitMethodValue) {
+                console.log('验证失败：未选择回访方式');
+                alert('请选择回访方式！');
+                return;
+            }
+            
+            if (!visitContentValue) {
+                console.log('验证失败：未填写回访内容');
+                alert('请填写回访内容！');
+                return;
+            }
+            
+            if (isNaN(progressValue) || progressValue < 0 || progressValue > 100) {
+                console.log('验证失败：进度百分比无效');
+                alert('请输入有效的进度百分比（0-100）！');
+                return;
+            }
+            
+            console.log('验证通过，开始处理...');
+            
+            const trackingId = window.currentTrackingId;
+            const visitMethods = {
+                'phone': '电话回访',
+                'visit': '实地走访',
+                'video': '视频回访',
+                'message': '短信/微信回访',
+                'other': '其他方式'
+            };
+            
+            const updateTime = new Date().toLocaleString('zh-CN');
+            
+            console.log('更新信息:', {
+                trackingId: trackingId,
+                visitMethod: visitMethods[visitMethodValue],
+                progress: progressValue,
+                updateTime: updateTime
+            });
+            
+            // 【关键】先关闭抽屉
+            console.log('准备关闭抽屉...');
+            hideModal('updateProgressModal');
+            console.log('✓ 抽屉已关闭');
+            
+            // 延迟100ms后显示成功提示
+            setTimeout(() => {
+                alert(`✅ 进度更新成功！\n\n📋 跟踪编号：${trackingId}\n📞 回访方式：${visitMethods[visitMethodValue]}\n📊 当前进度：${progressValue}%\n⏰ 更新时间：${updateTime}\n\n✨ 进度记录已保存，相关人员将收到通知`);
+                console.log('✓ 成功提示已显示');
+                
+                // 实际应用中应：
+                // 1. 调用API保存进度记录
+                // 2. 更新表格中的进度条显示
+                // 3. 刷新跟踪列表
+            }, 100);
+            
+            console.log('========== confirmUpdateProgress 函数执行完毕 ==========');
+        }
+        
+        // 为"更新进度"按钮添加事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            const updateButtons = document.querySelectorAll('.action-btns .action-btn');
+            updateButtons.forEach(btn => {
+                if (btn.textContent.trim() === '更新进度') {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const row = this.closest('tr');
+                        const trackingId = row.cells[0].textContent;
+                        const progressText = row.cells[7].textContent; // 进度列
+                        const currentProgress = parseInt(progressText.replace('%', '')) || 0;
+                        
+                        console.log(`点击更新进度按钮：${trackingId}, 当前进度：${currentProgress}%`);
+                        openUpdateProgress(trackingId, currentProgress);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

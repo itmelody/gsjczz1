@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>警网协同 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="nav-item" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item">待办事件</a>
+                <a href="drafts.html" class="submenu-item">草稿箱</a>
+                <a href="all-events.html" class="submenu-item">所有事件</a>
+                <a href="my-reports.html" class="submenu-item">我的上报</a>
+            </div>
+
+            <div class="nav-item active" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" style="max-height: 300px;" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item active" id="policeLink">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item" id="trackingLink">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>警网协同 / 全量警网信息</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">全量警网信息</h1>
+                <p class="page-desc">查看和管理所有警网协同事件</p>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">2,456</div>
+                            <div class="stat-label">本月警网事件</div>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-phone-volume"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较上月 -3%
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">98.5%</div>
+                            <div class="stat-label">处置率</div>
+                        </div>
+                        <div class="stat-icon green">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较上月 +0.5%
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">45</div>
+                            <div class="stat-label">待转跟踪</div>
+                        </div>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i> 较昨日 -2
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">今日新增</div>
+                        </div>
+                        <div class="stat-icon red">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> 较昨日 +5
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <!-- 搜索筛选 -->
+                    <div class="filter-section">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="搜索处置单号、报警内容、案发地点...">
+                        </div>
+                        <select class="form-control" style="width: 150px;">
+                            <option>所属区县</option>
+                            <option>拱墅区</option>
+                            <option>上城区</option>
+                            <option>下城区</option>
+                        </select>
+                        <select class="form-control" style="width: 150px;">
+                            <option>上报时间</option>
+                            <option>今日</option>
+                            <option>近7天</option>
+                            <option>近30天</option>
+                        </select>
+                        <button class="filter-btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            查询
+                        </button>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>所属区县</th>
+                                    <th>110处置单号</th>
+                                    <th>110报警内容</th>
+                                    <th>110案发地点</th>
+                                    <th>110上报时间</th>
+                                    <th>跟踪编号</th>
+                                    <th>警网事件流程</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604150001</td>
+                                    <td>纠纷-邻里矛盾</td>
+                                    <td>朝晖街道XX小区</td>
+                                    <td>2026-04-15 14:20</td>
+                                    <td>ZJ20260415001</td>
+                                    <td><span class="badge processing">处置中</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604150002</td>
+                                    <td>求助-紧急救援</td>
+                                    <td>湖墅街道XX路</td>
+                                    <td>2026-04-15 13:10</td>
+                                    <td>-</td>
+                                    <td><span class="badge pending">待处置</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604140003</td>
+                                    <td>举报-噪音扰民</td>
+                                    <td>米市巷街道XX弄</td>
+                                    <td>2026-04-14 22:30</td>
+                                    <td>ZJ20260414003</td>
+                                    <td><span class="badge completed">已结案</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604140004</td>
+                                    <td>投诉-违规停车</td>
+                                    <td>祥符街道XX街</td>
+                                    <td>2026-04-14 16:45</td>
+                                    <td>-</td>
+                                    <td><span class="badge pending">待处置</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604130005</td>
+                                    <td>纠纷-家庭矛盾</td>
+                                    <td>小河街道XX社区</td>
+                                    <td>2026-04-13 19:20</td>
+                                    <td>ZJ20260413005</td>
+                                    <td><span class="badge completed">已结案</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604120006</td>
+                                    <td>举报-违章搭建</td>
+                                    <td>大关街道XX苑</td>
+                                    <td>2026-04-12 15:40</td>
+                                    <td>-</td>
+                                    <td><span class="badge pending">待处置</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604110007</td>
+                                    <td>纠纷-消费争议</td>
+                                    <td>上塘街道XX商场</td>
+                                    <td>2026-04-11 11:25</td>
+                                    <td>ZJ20260411007</td>
+                                    <td><span class="badge completed">已结案</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>拱墅区</td>
+                                    <td>110202604100008</td>
+                                    <td>求助-人员走失</td>
+                                    <td>康桥街道XX公园</td>
+                                    <td>2026-04-10 09:15</td>
+                                    <td>-</td>
+                                    <td><span class="badge processing">处置中</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('policeDetailModal')">详情</button>
+                                            <button class="action-btn" onclick="checkAndTransfer()">转跟踪</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            共 2,456 条记录，第 1/246 页
+                        </div>
+                        <div class="pagination-btns">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">...</button>
+                            <button class="page-btn">246</button>
+                            <button class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 警网详情与转跟踪抽屉（右侧滑出，Tab切换式） -->
+    <div id="policeDetailModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('policeDetailModal')"></div>
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h3 class="drawer-title">
+                    <i class="fas fa-phone-volume" style="color: var(--primary-color);"></i>
+                    警网详情与转跟踪
+                </h3>
+                <button class="drawer-close" onclick="hideModal('policeDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Tab导航栏 -->
+            <div class="drawer-tabs">
+                <button class="drawer-tab active" data-tab="detail" onclick="switchPoliceTab('detail')">
+                    <i class="fas fa-file-alt"></i>
+                    事件详情
+                </button>
+                <button class="drawer-tab" data-tab="transfer" onclick="switchPoliceTab('transfer')">
+                    <i class="fas fa-exchange-alt"></i>
+                    转跟踪
+                </button>
+            </div>
+            
+            <!-- Tab内容区 -->
+            <div class="drawer-body tab-content-wrapper">
+                <!-- Tab1: 事件详情 -->
+                <div id="tab-police-detail" class="tab-pane active">
+                    <!-- 处警信息 -->
+                    <div class="info-card">
+                        <h4 class="info-card-title">处警信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">处警编号：</span>
+                                <span class="detail-value" id="detail_dispatchId">110202401150001</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">所在区域：</span>
+                                <span class="detail-value" id="detail_area">拱墅区</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">上报人姓名：</span>
+                                <span class="detail-value" id="detail_reporter">王女士</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">报警电话：</span>
+                                <span class="detail-value" id="detail_phone">138****5678</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">上报时间：</span>
+                                <span class="detail-value" id="detail_reportTime">2024-01-15 14:20</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">事件状态：</span>
+                                <span class="badge processing" id="detail_status">处置中</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">案发地点：</span>
+                                <span class="detail-value" id="detail_location">朝晖街道XX小区3单元</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">内容分类：</span>
+                                <span class="detail-value" id="detail_category">纠纷-邻里矛盾</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 报警内容 -->
+                    <div class="info-card">
+                        <h4 class="info-card-title">报警内容</h4>
+                        <p style="line-height: 1.8; color: var(--text-secondary);" id="detail_alarmContent">
+                            报警人称与邻居发生纠纷，对方在楼道堆放杂物影响通行，双方沟通无果产生冲突，请求民警到场协调处理。
+                        </p>
+                    </div>
+
+                    <!-- 当事人信息 -->
+                    <div class="info-card">
+                        <h4 class="info-card-title">当事人信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">当事人姓名：</span>
+                                <span class="detail-value" id="detail_personName">李女士</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">联系电话：</span>
+                                <span class="detail-value" id="detail_personPhone">139****1234</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">身份证号：</span>
+                                <span class="detail-value" id="detail_personIdCard">330105********1234</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">住址：</span>
+                                <span class="detail-value" id="detail_address">朝晖街道XX小区3单元501室</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 处警意见 -->
+                    <div class="info-card">
+                        <h4 class="info-card-title">处警意见</h4>
+                        <p style="line-height: 1.8; color: var(--text-secondary);" id="detail_policeOpinion">
+                            民警已到场协调，双方达成和解，承诺清理楼道杂物。建议转跟踪继续观察后续情况。
+                        </p>
+                    </div>
+
+                    <!-- 现场照片 -->
+                    <div class="info-card">
+                        <h4 class="info-card-title">现场照片</h4>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <div style="width: 100px; height: 100px; border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-image" style="font-size: 32px; color: var(--primary-color);"></i>
+                            </div>
+                            <div style="width: 100px; height: 100px; border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-image" style="font-size: 32px; color: var(--primary-color);"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab2: 转跟踪 -->
+                <div id="tab-police-transfer" class="tab-pane">
+                    <!-- 原处警信息卡片 -->
+                    <div class="info-card" style="background: linear-gradient(to bottom, #e6f7ff, #ffffff); border-left: 4px solid var(--primary-color);">
+                        <h4 class="info-card-title" style="color: var(--primary-color);">原处警信息</h4>
+                        <div class="detail-grid" style="grid-template-columns: repeat(2, 1fr);">
+                            <div class="detail-item">
+                                <span class="detail-label">处警编号：</span>
+                                <span class="detail-value" id="transfer_dispatchId">110202401150001</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">案发地点：</span>
+                                <span class="detail-value" id="transfer_location">朝晖街道XX小区3单元</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">报警内容：</span>
+                                <span class="detail-value" id="transfer_content">邻里纠纷</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">当前状态：</span>
+                                <span class="badge processing" id="transfer_status">已结案</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 前置条件检查提示 -->
+                    <div class="alert-box alert-success" style="margin-bottom: 24px;">
+                        <div class="alert-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <strong>转跟踪前置条件检查通过</strong>
+                            <ul>
+                                <li>✓ 处警已完成</li>
+                                <li>✓ 当事人已签字确认</li>
+                                <li>✓ 现场照片已上传</li>
+                                <li>✓ 处警意见已填写</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 转跟踪表单 -->
+                    <div class="form-section">
+                        <!-- 转跟踪原因 -->
+                        <div class="form-group">
+                            <label class="form-label required">转跟踪原因</label>
+                            <select class="form-control" id="transfer_reason">
+                                <option value="">请选择转跟踪原因</option>
+                                <option value="observation">需要持续观察</option>
+                                <option value="prevention">防止问题反弹</option>
+                                <option value="followup">跟进后续处理</option>
+                                <option value="other">其他原因</option>
+                            </select>
+                        </div>
+
+                        <!-- 详细说明 -->
+                        <div class="form-group" id="transfer_detail_group" style="display: none;">
+                            <label class="form-label">详细说明</label>
+                            <textarea class="form-control" id="transfer_detail" placeholder="请详细说明转跟踪的原因和目的..." rows="3"></textarea>
+                        </div>
+
+                        <!-- 跟踪周期 -->
+                        <div class="form-group">
+                            <label class="form-label required">跟踪周期</label>
+                            <select class="form-control" id="transfer_period">
+                                <option value="">请选择跟踪周期</option>
+                                <option value="7">7天（短期）</option>
+                                <option value="15">15天（中期）</option>
+                                <option value="30">30天（长期）</option>
+                                <option value="60">60天（特殊）</option>
+                            </select>
+                        </div>
+
+                        <!-- 跟踪计划说明 -->
+                        <div class="form-group">
+                            <label class="form-label">跟踪计划说明</label>
+                            <textarea class="form-control" id="transfer_plan" placeholder="请输入跟踪计划和回访安排..." rows="4"></textarea>
+                        </div>
+
+                        <!-- 指定跟踪人员 -->
+                        <div class="form-group">
+                            <label class="form-label">指定跟踪人员</label>
+                            <select class="form-control" id="transfer_handler">
+                                <option value="">系统自动分配</option>
+                                <option value="handler1">张警官 - 朝晖派出所</option>
+                                <option value="handler2">李主任 - 街道办事处</option>
+                                <option value="handler3">王干事 - 社区工作站</option>
+                                <option value="handler4">赵科长 - 综治办</option>
+                            </select>
+                        </div>
+
+                        <!-- 预计结束时间（只读） -->
+                        <div class="form-group">
+                            <label class="form-label">预计结束时间</label>
+                            <input type="text" class="form-control" id="transfer_endDate" readonly placeholder="选择跟踪周期后自动计算">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部操作栏 -->
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="hideModal('policeDetailModal')">关闭</button>
+                <button class="filter-btn btn-primary tab-transfer-btn" onclick="confirmTransfer()" style="display: none;">
+                    <i class="fas fa-check"></i>
+                    确认转跟踪
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 点击平安风险事件展开/收起
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    const isActive = this.classList.contains('active');
+                    if (!isActive) {
+                        // 移除其他激活状态
+                        workspaceNavItem.classList.remove('active');
+                        policeNavItem.classList.remove('active');
+                        policeSubmenu.style.maxHeight = '0';
+                        systemNavItem.classList.remove('active');
+                        systemSubmenu.style.maxHeight = '0';
+                        
+                        // 激活当前项
+                        this.classList.add('active');
+                        eventSubmenu.style.maxHeight = '300px';
+                    }
+                });
+            }
+            
+            // 点击警网协同展开/收起
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    const isActive = this.classList.contains('active');
+                    if (!isActive) {
+                        // 移除其他激活状态
+                        workspaceNavItem.classList.remove('active');
+                        eventNavItem.classList.remove('active');
+                        eventSubmenu.style.maxHeight = '0';
+                        systemNavItem.classList.remove('active');
+                        systemSubmenu.style.maxHeight = '0';
+                        
+                        // 激活当前项
+                        this.classList.add('active');
+                        policeSubmenu.style.maxHeight = '300px';
+                    }
+                });
+            }
+            
+            // 点击系统管理展开/收起
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    const isActive = this.classList.contains('active');
+                    if (!isActive) {
+                        // 移除其他激活状态
+                        workspaceNavItem.classList.remove('active');
+                        eventNavItem.classList.remove('active');
+                        eventSubmenu.style.maxHeight = '0';
+                        policeNavItem.classList.remove('active');
+                        policeSubmenu.style.maxHeight = '0';
+                        
+                        // 激活当前项
+                        this.classList.add('active');
+                        systemSubmenu.style.maxHeight = '300px';
+                    }
+                });
+            }
+        });
+        
+        // 查看警网事件详情（打开抽屉，默认显示详情Tab）
+        function viewPoliceDetail(dispatchId) {
+            console.log(`查看警网详情：${dispatchId}`);
+            
+            // TODO: 根据dispatchId填充详情数据
+            // document.getElementById('detail_dispatchId').textContent = dispatchId;
+            
+            showModal('policeDetailModal');
+            switchPoliceTab('detail'); // 默认显示详情Tab
+        }
+
+        // 切换警网详情/转跟踪Tab
+        function switchPoliceTab(tabName) {
+            console.log(`切换到${tabName}Tab`);
+            
+            // 移除所有Tab的active状态
+            document.querySelectorAll('.drawer-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 隐藏所有Tab面板
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            
+            // 激活目标Tab
+            const targetTab = document.querySelector(`[data-tab="${tabName}"]`);
+            const targetPane = document.getElementById(`tab-police-${tabName}`);
+            
+            if (targetTab && targetPane) {
+                targetTab.classList.add('active');
+                targetPane.classList.add('active');
+                
+                // 控制底部按钮显示
+                const transferBtn = document.querySelector('.tab-transfer-btn');
+                if (transferBtn) {
+                    if (tabName === 'transfer') {
+                        transferBtn.style.display = 'inline-flex';
+                    } else {
+                        transferBtn.style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        // 检查并转跟踪（打开抽屉，直接显示转跟踪Tab）
+        function checkAndTransfer(dispatchId, status) {
+            // 模拟检查事件状态
+            const isClosed = status === '已结案' || status === '处置中';
+            
+            if (!isClosed) {
+                alert('该事件尚未结案，无法转跟踪。\n\n请先完成结案操作后再转跟踪。\n结案条件：\n1. 处警已完成\n2. 当事人已签字确认\n3. 现场照片已上传\n4. 处警意见已填写');
+                return;
+            }
+            
+            // 填充转跟踪表单数据
+            document.getElementById('transfer_dispatchId').textContent = dispatchId;
+            document.getElementById('transfer_status').textContent = status;
+            
+            // 重置表单
+            document.getElementById('transfer_reason').value = '';
+            document.getElementById('transfer_period').value = '';
+            document.getElementById('transfer_detail').value = '';
+            document.getElementById('transfer_plan').value = '';
+            document.getElementById('transfer_handler').value = '';
+            document.getElementById('transfer_endDate').value = '';
+            document.getElementById('transfer_detail_group').style.display = 'none';
+            
+            // 打开抽屉并直接显示转跟踪Tab
+            showModal('policeDetailModal');
+            switchPoliceTab('transfer');
+        }
+
+        // 转跟踪原因变化事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const reasonSelect = document.getElementById('transfer_reason');
+            if (reasonSelect) {
+                reasonSelect.addEventListener('change', function() {
+                    const detailGroup = document.getElementById('transfer_detail_group');
+                    if (this.value === 'other') {
+                        detailGroup.style.display = 'block';
+                    } else {
+                        detailGroup.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 跟踪周期变化时计算结束时间
+            const periodSelect = document.getElementById('transfer_period');
+            if (periodSelect) {
+                periodSelect.addEventListener('change', function() {
+                    if (this.value) {
+                        const days = parseInt(this.value);
+                        const endDate = new Date();
+                        endDate.setDate(endDate.getDate() + days);
+                        const dateStr = endDate.toLocaleDateString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                        });
+                        document.getElementById('transfer_endDate').value = dateStr;
+                    } else {
+                        document.getElementById('transfer_endDate').value = '';
+                    }
+                });
+            }
+        });
+
+        // 确认转跟踪
+        function confirmTransfer() {
+            console.log('========== confirmTransfer 函数被调用 ==========');
+            
+            const reason = document.getElementById('transfer_reason');
+            const period = document.getElementById('transfer_period');
+            const detail = document.getElementById('transfer_detail');
+            const plan = document.getElementById('transfer_plan');
+            const handler = document.getElementById('transfer_handler');
+            
+            if (!reason || !period || !detail || !plan || !handler) {
+                console.error('表单元素未找到！');
+                alert('系统错误：表单元素未找到，请刷新页面重试');
+                return;
+            }
+            
+            const reasonValue = reason.value;
+            const periodValue = period.value;
+            const detailValue = detail.value;
+            const planValue = plan.value;
+            const handlerValue = handler.value;
+            
+            console.log('表单值:', {
+                reason: reasonValue,
+                period: periodValue,
+                detail: detailValue,
+                plan: planValue,
+                handler: handlerValue
+            });
+            
+            // 验证必填项
+            if (!reasonValue) {
+                console.log('验证失败：未选择转跟踪原因');
+                alert('请选择转跟踪原因');
+                return;
+            }
+            
+            if (reasonValue === 'other' && !detailValue.trim()) {
+                console.log('验证失败：其他原因未填写详细说明');
+                alert('请详细说明转跟踪原因');
+                return;
+            }
+            
+            if (!periodValue) {
+                console.log('验证失败：未选择跟踪周期');
+                alert('请选择跟踪周期');
+                return;
+            }
+            
+            console.log('验证通过，开始处理...');
+            
+            const reasons = {
+                'observation': '需要持续观察',
+                'prevention': '防止问题反弹',
+                'followup': '跟进后续处理',
+                'other': detailValue || '其他原因'
+            };
+            
+            const dispatchId = document.getElementById('transfer_dispatchId').textContent;
+            const trackingNo = 'ZJ' + new Date().getFullYear() + String(Math.random()).substr(2, 8);
+            const startDate = new Date().toLocaleDateString('zh-CN');
+            const endDate = document.getElementById('transfer_endDate').value;
+            
+            console.log('转跟踪信息:', {
+                dispatchId: dispatchId,
+                trackingNo: trackingNo,
+                reason: reasons[reasonValue],
+                period: periodValue,
+                startDate: startDate,
+                endDate: endDate
+            });
+            
+            // 【关键】先关闭抽屉
+            console.log('准备关闭抽屉...');
+            hideModal('policeDetailModal');
+            console.log('✓ 抽屉已关闭');
+            
+            // 延迟100ms后显示成功提示
+            setTimeout(() => {
+                alert(`✅ 转跟踪提交成功！\n\n📋 原处警编号：${dispatchId}\n🆕 新跟踪编号：${trackingNo}\n📌 跟踪原因：${reasons[reasonValue]}\n⏰ 跟踪周期：${periodValue}天\n📅 开始时间：${startDate}\n📅 预计结束：${endDate}\n\n✨ 系统已创建跟踪任务，相关人员将收到通知`);
+                console.log('✓ 成功提示已显示');
+            }, 100);
+            
+            // 实际应用中应调用API并刷新列表
+            console.log(`处置单 ${dispatchId} 已转跟踪，编号：${trackingNo}`);
+            console.log('========== confirmTransfer 函数执行完毕 ==========');
+        }
+
+        // 查看跟踪记录
+        function viewTrackingRecords(trackingNo) {
+            const records = `
+跟踪记录查询
+━━━━━━━━━━━━━━━━━━━━━━━
+
+跟踪编号：${trackingNo}
+
+跟踪记录：
+1. 2024-01-16 10:00 - 首次回访
+   状态：正常
+   备注：现场情况稳定，无异常
+
+2. 2024-01-20 14:30 - 二次回访
+   状态：正常
+   备注：问题未反弹，处理效果良好
+
+3. 2024-01-25 09:15 - 三次回访
+   状态：待跟踪
+   备注：计划下周结束跟踪
+            `;
+            
+            alert(records);
+        }
+
+        // 高级筛选
+        function advancedPoliceFilter() {
+            const district = document.querySelector('select:nth-of-type(1)').value;
+            const timeRange = document.querySelector('select:nth-of-type(2)').value;
+            
+            alert(`筛选条件：\n- 所属区县：${district}\n- 上报时间：${timeRange}\n\n共找到 XX 条记录`);
+            
+            // 实际应用中应调用API并刷新表格
+        }
+
+        // 导出警网数据
+        function exportPoliceData() {
+            if (confirm('确认导出当前警网事件数据？\n\n导出格式：Excel (.xlsx)')) {
+                alert('数据导出成功！\n文件名：police_network_export_20240115.xlsx\n\n文件已开始下载。');
+                // 实际应用中应触发文件下载
+            }
+        }
+
+        // 为表格中的按钮添加事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            const actionButtons = document.querySelectorAll('.action-btns .action-btn');
+            
+            actionButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const buttonText = this.textContent.trim();
+                    const row = this.closest('tr');
+                    const dispatchId = row.cells[1].textContent;
+                    const status = row.cells[6].textContent.trim();
+                    const trackingNo = row.cells[5].textContent;
+                    
+                    switch(buttonText) {
+                        case '详情':
+                            viewPoliceDetail(dispatchId);
+                            break;
+                        case '转跟踪':
+                            checkAndTransfer(dispatchId, status);
+                            break;
+                    }
+                });
+            });
+            
+            // 为查询按钮添加事件
+            const queryBtn = document.querySelector('.btn-primary');
+            if (queryBtn && queryBtn.textContent.includes('查询')) {
+                queryBtn.addEventListener('click', advancedPoliceFilter);
+            }
+        });
+
+        // 覆盖全局函数
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+            }
+        }
+
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>

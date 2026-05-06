@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>草稿箱 - 拱墅区基层智治应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="logo-text">拱墅区基层智治</div>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item" id="workspaceNavItem">
+                <i class="fas fa-home"></i>
+                <span>工作台</span>
+            </div>
+            
+            <div class="nav-item active" id="eventNavItem">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>平安风险事件</span>
+            </div>
+            <div class="nav-submenu" style="max-height: 300px;" id="eventSubmenu">
+                <a href="todo-events.html" class="submenu-item" id="todoLink">待办事件</a>
+                <a href="drafts.html" class="submenu-item active" id="draftLink">草稿箱</a>
+                <a href="all-events.html" class="submenu-item" id="allLink">所有事件</a>
+                <a href="my-reports.html" class="submenu-item" id="myReportsLink">我的上报</a>
+            </div>
+
+            <div class="nav-item" id="policeNavItem">
+                <i class="fas fa-phone-alt"></i>
+                <span>警网协同</span>
+            </div>
+            <div class="nav-submenu" id="policeSubmenu">
+                <a href="police-network.html" class="submenu-item" id="policeLink">全量警网信息</a>
+                <a href="tracking-list.html" class="submenu-item" id="trackingLink">跟踪列表</a>
+            </div>
+            
+            <div class="nav-item" id="systemNavItem">
+                <i class="fas fa-cog"></i>
+                <span>系统管理</span>
+            </div>
+            <div class="nav-submenu" id="systemSubmenu">
+                <a href="org-manage.html" class="submenu-item">组织管理</a>
+                <a href="user-manage.html" class="submenu-item">用户管理</a>
+                <a href="role-manage.html" class="submenu-item">角色管理</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <span>平安风险事件 / 草稿箱</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="用户头像" class="user-avatar">
+                    <span>管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">草稿箱</h1>
+                <p class="page-desc">管理未提交的草稿，可以继续编辑或删除</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <!-- 搜索筛选 -->
+                    <div class="filter-section">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="搜索草稿标题...">
+                        </div>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>标题</th>
+                                    <th>事件类型</th>
+                                    <th>最后保存时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>关于小区停车管理的建议</td>
+                                    <td>民生服务</td>
+                                    <td>2026-04-15 11:20</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('editDraftModal')">编辑</button>
+                                            <button class="action-btn danger">删除</button>
+                                            <button class="action-btn">提交</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>社区安全隐患排查报告</td>
+                                    <td>平安建设</td>
+                                    <td>2026-04-14 15:30</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('editDraftModal')">编辑</button>
+                                            <button class="action-btn danger">删除</button>
+                                            <button class="action-btn">提交</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>环境卫生整改通知</td>
+                                    <td>城市管理</td>
+                                    <td>2026-04-13 09:45</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('editDraftModal')">编辑</button>
+                                            <button class="action-btn danger">删除</button>
+                                            <button class="action-btn">提交</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>消防设施检查记录</td>
+                                    <td>平安建设</td>
+                                    <td>2026-04-12 14:20</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('editDraftModal')">编辑</button>
+                                            <button class="action-btn danger">删除</button>
+                                            <button class="action-btn">提交</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>邻里纠纷调解报告</td>
+                                    <td>平安建设</td>
+                                    <td>2026-04-11 16:30</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn" onclick="showModal('editDraftModal')">编辑</button>
+                                            <button class="action-btn danger">删除</button>
+                                            <button class="action-btn">提交</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            共 5 条记录
+                        </div>
+                        <div class="pagination-btns">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 编辑草稿抽屉（右侧滑出） -->
+    <div id="editDraftModal" class="drawer">
+        <div class="drawer-overlay" onclick="hideModal('editDraftModal')"></div>
+        <div class="drawer-content">
+            <!-- 抽屉头部 -->
+            <div class="drawer-header">
+                <div class="drawer-title">
+                    <i class="fas fa-edit" style="color: var(--primary-color);"></i>
+                    编辑草稿
+                </div>
+                <button class="drawer-close" onclick="hideModal('editDraftModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- 抽屉主体 -->
+            <div class="drawer-body">
+                <form>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">事件标题</label>
+                            <input type="text" class="form-control" value="关于小区停车管理的建议">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">事件类型</label>
+                            <select class="form-control">
+                                <option>民生服务</option>
+                                <option>平安建设</option>
+                                <option>城市管理</option>
+                                <option>环境保护</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">紧急程度</label>
+                            <select class="form-control">
+                                <option>一般</option>
+                                <option>紧急</option>
+                                <option>普通</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">主办单位</label>
+                            <select class="form-control">
+                                <option>朝晖街道</option>
+                                <option>湖墅街道</option>
+                                <option>米市巷街道</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">事发地点</label>
+                            <input type="text" class="form-control" value="朝晖街道XX小区">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">事发时间</label>
+                            <input type="datetime-local" class="form-control" value="2024-01-15T11:20">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">事件描述</label>
+                        <textarea class="form-control" rows="5">关于小区停车管理存在一些问题，需要协调解决...</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">相关标签</label>
+                        <input type="text" class="form-control" value="停车管理,小区治理">
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 抽屉底部操作栏 -->
+            <div class="drawer-footer">
+                <button class="btn-text" onclick="deleteDraft()">
+                    <i class="fas fa-trash"></i>
+                    删除
+                </button>
+                <button class="filter-btn btn-primary" onclick="submitDraft()">
+                    <i class="fas fa-paper-plane"></i>
+                    提交
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+        // 导航菜单控制
+        document.addEventListener('DOMContentLoaded', function() {
+            const workspaceNavItem = document.getElementById('workspaceNavItem');
+            const eventNavItem = document.getElementById('eventNavItem');
+            const policeNavItem = document.getElementById('policeNavItem');
+            const systemNavItem = document.getElementById('systemNavItem');
+            const eventSubmenu = document.getElementById('eventSubmenu');
+            const policeSubmenu = document.getElementById('policeSubmenu');
+            const systemSubmenu = document.getElementById('systemSubmenu');
+            
+            // 点击工作台
+            if (workspaceNavItem) {
+                workspaceNavItem.addEventListener('click', function() {
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 点击平安风险事件
+            if (eventNavItem) {
+                eventNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    eventSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击警网协同
+            if (policeNavItem) {
+                policeNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    systemNavItem.classList.remove('active');
+                    systemSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    policeSubmenu.style.maxHeight = '300px';
+                });
+            }
+            
+            // 点击系统管理
+            if (systemNavItem) {
+                systemNavItem.addEventListener('click', function() {
+                    workspaceNavItem.classList.remove('active');
+                    eventNavItem.classList.remove('active');
+                    eventSubmenu.style.maxHeight = '0';
+                    policeNavItem.classList.remove('active');
+                    policeSubmenu.style.maxHeight = '0';
+                    this.classList.add('active');
+                    systemSubmenu.style.maxHeight = '300px';
+                });
+            }
+        });
+        
+        // 编辑草稿
+        function editDraft(draftId) {
+            console.log(`编辑草稿：${draftId}`);
+            showModal('editDraftModal');
+        }
+
+        // 删除草稿
+        function deleteDraft(draftId, draftTitle) {
+            if (confirm(`确认删除草稿"${draftTitle}"？\n\n删除后将移至回收站，30天内可恢复。`)) {
+                alert(`草稿已删除！\n草稿编号：${draftId}\n标题：${draftTitle}\n\n已移至回收站，可在30天内恢复。`);
+                // 实际应用中应从列表中移除该行
+                const row = event.target.closest('tr');
+                if (row) {
+                    row.style.opacity = '0.5';
+                    setTimeout(() => {
+                        row.remove();
+                    }, 500);
+                }
+            }
+        }
+
+        // 提交草稿
+        function submitDraft(draftId) {
+            if (confirm('确认提交该草稿为正式事件？\n\n提交后将进入待受理状态，无法再编辑。')) {
+                // 生成正式事件编号
+                const eventId = 'GS' + new Date().getFullYear() + String(Math.random()).substr(2, 8);
+                
+                alert(`草稿提交成功！\n原草稿编号：${draftId}\n事件编号：${eventId}\n\n事件已进入待受理状态，系统已自动分派至主办单位。`);
+                
+                // 实际应用中应刷新列表或标记为已提交
+                const row = event.target.closest('tr');
+                if (row) {
+                    const statusCell = row.cells[row.cells.length - 1];
+                    statusCell.innerHTML = '<span style="color: var(--success-color);"><i class="fas fa-check-circle"></i> 已提交</span>';
+                }
+            }
+        }
+
+        // 保存编辑后的草稿
+        function saveEditedDraft() {
+            const draftId = 'DRAFT' + Date.now();
+            alert(`草稿保存成功！\n草稿编号：${draftId}\n\n您可以在草稿箱中继续编辑或提交。`);
+            hideModal('editDraftModal');
+        }
+
+        // 为表格中的按钮添加事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            const actionButtons = document.querySelectorAll('.action-btns .action-btn');
+            
+            actionButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const buttonText = this.textContent.trim();
+                    const row = this.closest('tr');
+                    const draftTitle = row.cells[0].textContent;
+                    const draftId = 'DRAFT' + row.rowIndex; // 模拟ID
+                    
+                    switch(buttonText) {
+                        case '编辑':
+                            editDraft(draftId);
+                            break;
+                        case '删除':
+                            deleteDraft(draftId, draftTitle);
+                            break;
+                        case '提交':
+                            submitDraft(draftId);
+                            break;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
